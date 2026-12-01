@@ -1,0 +1,67 @@
+# Compila la app nativa iOS (.ipa) en la nube, sin Mac.
+#
+# Cómo funciona:
+#   1. Cada vez que se sube un cambio a la rama main (o al pulsar
+#      "Run workflow" a mano), GitHub corre este archivo en una Mac
+#      prestada (runner macOS, gratis para repositorios públicos).
+#   2. Instala las dependencias, sincroniza la app web en el proyecto
+#      Xcode y compila la app SIN firmar (CODE_SIGNING_ALLOWED=NO).
+#   3. Empaqueta el resultado como .ipa y lo deja en "Artifacts"
+#      de esa ejecución, listo para descargar en Windows.
+#
+# La .ipa sale SIN firmar: la firma la pone AltStore en Windows con
+# el Apple ID personal de Ivan (certificado gratuito de 7 días).
+# No hay ninguna contraseña ni certificado guardado en GitHub.
+
+name: Compilar iOS (.ipa)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-14
+    steps:
+      - name: Descargar el proyecto
+        uses: actions/checkout@v4
+
+      - name: Instalar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Sincronizar la app web en el proyecto Xcode
+        run: npx cap sync ios
+
+      - name: Compilar la app para iPhone/iPad (sin firmar)
+        run: |
+          xcodebuild \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/derived \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Empaquetar como .ipa
+        run: |
+          APP_PATH=$(find build/derived/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          echo "App encontrada: $APP_PATH"
+          test -d "$APP_PATH" || (echo "No se encontró la .app compilada" && exit 1)
+          mkdir -p build/Payload
+          cp -R "$APP_PATH" build/Payload/
+          cd build && zip -r RepertorioMariachiGuadalajara.ipa Payload
+          ls -lh RepertorioMariachiGuadalajara.ipa
+
+      - name: Subir la .ipa como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: RepertorioMariachiGuadalajara-ipa
+          path: build/RepertorioMariachiGuadalajara.ipa
+          retention-days: 30

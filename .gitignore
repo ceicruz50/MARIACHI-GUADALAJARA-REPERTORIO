@@ -1,0 +1,11 @@
+# Dependencias (se reinstalan con npm ci en la nube)
+node_modules/
+
+# Copia de la app web dentro del proyecto Xcode (la genera npx cap sync ios)
+ios/App/App/public/
+
+# Salida de compilación local / artefactos
+build/
+*.ipa
+*.log
+.DS_Store

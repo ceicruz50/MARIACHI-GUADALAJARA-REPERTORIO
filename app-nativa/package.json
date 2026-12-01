@@ -1,0 +1,23 @@
+{
+  "name": "repertorio-mariachi-guadalajara",
+  "version": "1.0.0",
+  "description": "App nativa iOS (Capacitor) de REPERTORIO MARIACHI GUADALAJARA, visor de partituras del Mariachi Guadalajara. Uso personal.",
+  "main": "index.js",
+  "scripts": {
+    "sync": "npx cap sync ios",
+    "sync:ios": "npx cap sync ios",
+    "doctor": "npx cap doctor"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@capacitor/cli": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/ios": "^7.6.11"
+  },
+  "devDependencies": {
+    "typescript": "5.9"
+  },
+  "private": true
+}
